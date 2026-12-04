@@ -2,7 +2,10 @@
 
 Телефонный справочник, курсовая работа по ООП.
 
-Консольная версия без Qt, контакты хранятся в текстовом файле.
+В проекте две программы:
+
+- console/teledir-console - консольная версия без Qt, контакты хранятся в текстовом файле;
+- gui/teledir - версия с окном на Qt 6, контакты хранятся в файле или в базе PostgreSQL.
 
 ## Возможности
 
@@ -16,14 +19,14 @@
 
 ## Сборка
 
-Нужен компилятор с поддержкой C++17. Через qmake:
+Нужны Qt 6 и компилятор с поддержкой C++17.
 
 ```sh
 qmake teledir.pro
 make
 ```
 
-Или без qmake:
+Консольная версия Qt не использует. Без qmake ее можно собрать так:
 
 ```sh
 g++ -std=c++17 -Isrc/core src/console/main.cpp src/core/*.cpp -o teledir-console
@@ -34,9 +37,43 @@ g++ -std=c++17 -Isrc/core src/console/main.cpp src/core/*.cpp -o teledir-console
 ```sh
 ./console/teledir-console
 ./console/teledir-console --file my_contacts.tsv
+./gui/teledir
 ```
 
 По умолчанию контакты пишутся в файл contacts.tsv в текущей папке.
+
+## Выбор хранилища
+
+Хранилище для gui/teledir выбирается в config.ini:
+
+```sh
+cp config.example.ini config.ini
+```
+
+- backend=file - текстовый файл, путь задается в строке file;
+- backend=postgres - база данных, параметры подключения в секции [database].
+
+config.ini ищется в текущей папке и рядом с программой, другой путь можно передать через --config.
+Если config.ini нет, используется файл contacts.tsv.
+
+## PostgreSQL
+
+Нужен PostgreSQL 14 или новее и драйвер QPSQL для Qt. Таблицы создаются при первом запуске
+по файлу db/schema.sql.
+
+macOS (Homebrew):
+
+```sh
+brew install postgresql@18 qt-postgresql
+brew services start postgresql@18
+createuser -s teledir
+createdb -O teledir teledir
+```
+
+Windows: в официальной сборке Qt драйвер QPSQL уже есть, рядом с программой должен лежать libpq.dll
+из установки PostgreSQL.
+
+Если при запуске появляется ошибка "driver not loaded", значит Qt не нашел драйвер QPSQL.
 
 ## Структура классов
 
