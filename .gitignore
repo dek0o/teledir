@@ -1,0 +1,8 @@
+build/
+*.o
+Makefile*
+.qmake.stash
+*.app/
+.DS_Store
+config.ini
+*.tsv
